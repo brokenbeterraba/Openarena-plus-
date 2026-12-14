@@ -1,0 +1,109 @@
+name: Import Android source and game data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-openarena.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-openarena-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout OpenArena Plus
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Checkout Android source
+        uses: actions/checkout@v4
+        with:
+          repository: PlayFDroid/openarena-android
+          ref: main
+          path: .work/android-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Import Android source under app/
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app
+          rsync -a --delete --exclude='.git/' .work/android-source/ app/
+          cat > app/PROJECT_LAYOUT.md <<'EOF'
+          # OpenArena Plus — Android application source
+
+          This directory contains the Android port source imported from
+          [PlayFDroid/openarena-android](https://github.com/PlayFDroid/openarena-android).
+
+          Keep Android Java/C/C++, Gradle files, SDL integration, native engine,
+          build scripts, and Android-specific bundled resources here.
+
+          The separately distributed OpenArena 0.8.8 game-data packages are kept
+          in the repository-level `game-data/baseoa/` directory. The AndroidData
+          resources tracked by the upstream build remain inside this source tree
+          because the upstream `copyAssets.sh` build step consumes them directly.
+          Do not move those embedded build resources without updating and testing
+          the packaging scripts.
+          EOF
+
+      - name: Download and validate OpenArena 0.8.8 game data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .work/data game-data/baseoa
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/pelya/openarena-engine/releases/download/0.8.8.39/data-0.8.8.zip" \
+            --output .work/data/data-0.8.8.zip
+          unzip -t .work/data/data-0.8.8.zip
+          unzip -q .work/data/data-0.8.8.zip 'baseoa/*.pk3' -d .work/data/extracted
+          mapfile -t pk3_files < <(find .work/data/extracted/baseoa -maxdepth 1 -type f -name '*.pk3' | sort)
+          if [ "${#pk3_files[@]}" -ne 11 ]; then
+            echo "Expected 11 PK3 files, found ${#pk3_files[@]}"
+            exit 1
+          fi
+          cp "${pk3_files[@]}" game-data/baseoa/
+          if find app game-data -type f -size +100M -print -quit | grep -q .; then
+            echo "A file exceeds GitHub's 100 MiB individual-file limit."
+            exit 1
+          fi
+          (
+            cd game-data/baseoa
+            sha256sum *.pk3 > ../MANIFEST.sha256
+          )
+          cat > game-data/SOURCES.md <<'EOF'
+          # Game-data sources
+
+          - OpenArena data archive: `data-0.8.8.zip`
+          - Source: https://github.com/pelya/openarena-engine/releases/tag/0.8.8.39
+          - Archive asset: https://github.com/pelya/openarena-engine/releases/download/0.8.8.39/data-0.8.8.zip
+          - Package files are stored individually in `baseoa/`.
+          - SHA-256 checksums: `MANIFEST.sha256`.
+
+          License and redistribution status must be checked per PK3. Do not assume
+          community add-ons inside the archive share the license of the core game.
+          EOF
+
+      - name: Commit imported files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app game-data
+          if git diff --cached --quiet; then
+            echo "No imported changes to commit."
+            exit 0
+          fi
+          git commit -m "Import Android app source and OpenArena game data"
+          git push origin HEAD:main
