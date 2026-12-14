@@ -2,9 +2,18 @@
 
 Projeto comunitário para modernizar o OpenArena e desenvolver uma experiência Android própria.
 
-## Estado do repositório
+## Organização do repositório
 
-Este repositório está na fase de organização e auditoria de licenças. A implementação Android de referência é o projeto **openarena-android**, mantido por **PlayFDroid**. Nenhum código desse projeto ou pacote de dados oficial foi importado nesta etapa; consulte [CRÉDITOS E LICENÇAS](THIRD_PARTY_NOTICES.md) e [POLÍTICA DOS DADOS](ASSET_POLICY.md).
+O projeto mantém o aplicativo e os dados do jogo em áreas separadas:
+
+| Pasta | Conteúdo |
+|---|---|
+| [`app/`](app/) | Código-fonte Android, menus, interface, integração com a engine e configuração de compilação. |
+| [`game-data/baseoa/`](game-data/baseoa/) | Pacotes de dados do jogo (`.pk3`), separados do código do aplicativo. |
+
+A estrutura foi preparada para que possamos trabalhar na evolução dos menus e na integração entre o aplicativo Android e a engine sem misturar os arquivos de dados.
+
+**Estado atual:** as pastas estão preparadas, mas a árvore atual do GitHub ainda não contém o código-fonte Android nem os arquivos PK3. Eles serão adicionados nas respectivas pastas quando estiverem disponíveis no repositório.
 
 ## Referências
 
@@ -16,5 +25,7 @@ Este repositório está na fase de organização e auditoria de licenças. A imp
 ## Licenças
 
 O código do engine/gamecode OpenArena é distribuído sob GPL-2.0 ou posterior conforme os respectivos projetos. Bibliotecas e componentes Android podem ter licenças próprias. Os dados do jogo devem ser auditados por pacote/arquivo antes de serem republicados; não presuma que qualquer arquivo encontrado em um mirror tenha a mesma licença.
+
+Consulte [créditos e licenças](THIRD_PARTY_NOTICES.md) e a [política dos dados](ASSET_POLICY.md).
 
 Este projeto não é afiliado nem endossado oficialmente pelo time OpenArena ou pelo PlayFDroid.
