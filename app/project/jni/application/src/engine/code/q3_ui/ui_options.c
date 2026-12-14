@@ -40,6 +40,8 @@ SYSTEM CONFIGURATION MENU
 #define ID_SOUND			12
 #define ID_NETWORK			13
 #define ID_BACK				14
+#define ID_CONTROLS			15
+#define ID_GAMEPLAY			16
 
 #define VERTICAL_SPACING	34
 
@@ -54,6 +56,8 @@ typedef struct {
 	menutext_s		display;
 	menutext_s		sound;
 	menutext_s		network;
+	menutext_s		controls;
+	menutext_s		gameplay;
 	menubitmap_s	back;
 } optionsmenu_t;
 
@@ -85,6 +89,14 @@ static void Options_Event( void* ptr, int event ) {
 
 	case ID_NETWORK:
 		UI_NetworkOptionsMenu();
+		break;
+
+	case ID_CONTROLS:
+		UI_ControlsMenu();
+		break;
+
+	case ID_GAMEPLAY:
+		UI_PreferencesMenu();
 		break;
 
 	case ID_BACK:
@@ -152,7 +164,7 @@ void Options_MenuInit( void ) {
 	s_options.framer.width  	   = 256;
 	s_options.framer.height  	   = 334;
 
-	y = 168;
+	y = 132;
 	s_options.graphics.generic.type		= MTYPE_PTEXT;
 	s_options.graphics.generic.flags	= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
 	s_options.graphics.generic.callback	= Options_Event;
@@ -173,6 +185,28 @@ void Options_MenuInit( void ) {
 	s_options.display.string			= "DISPLAY";
 	s_options.display.color				= color_red;
 	s_options.display.style				= UI_CENTER;
+
+	y += VERTICAL_SPACING;
+	s_options.controls.generic.type		= MTYPE_PTEXT;
+	s_options.controls.generic.flags	= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_options.controls.generic.callback	= Options_Event;
+	s_options.controls.generic.id		= ID_CONTROLS;
+	s_options.controls.generic.x		= 320;
+	s_options.controls.generic.y		= y;
+	s_options.controls.string			= "CONTROLS & ACCESSIBILITY";
+	s_options.controls.color			= color_red;
+	s_options.controls.style			= UI_CENTER;
+
+	y += VERTICAL_SPACING;
+	s_options.gameplay.generic.type		= MTYPE_PTEXT;
+	s_options.gameplay.generic.flags	= QMF_CENTER_JUSTIFY|QMF_PULSEIFFOCUS;
+	s_options.gameplay.generic.callback	= Options_Event;
+	s_options.gameplay.generic.id		= ID_GAMEPLAY;
+	s_options.gameplay.generic.x		= 320;
+	s_options.gameplay.generic.y		= y;
+	s_options.gameplay.string			= "GAMEPLAY & HUD";
+	s_options.gameplay.color			= color_red;
+	s_options.gameplay.style			= UI_CENTER;
 
 	y += VERTICAL_SPACING;
 	s_options.sound.generic.type		= MTYPE_PTEXT;
@@ -214,6 +248,8 @@ void Options_MenuInit( void ) {
 	Menu_AddItem( &s_options.menu, ( void * ) &s_options.display );
 	Menu_AddItem( &s_options.menu, ( void * ) &s_options.sound );
 	Menu_AddItem( &s_options.menu, ( void * ) &s_options.network );
+	Menu_AddItem( &s_options.menu, ( void * ) &s_options.controls );
+	Menu_AddItem( &s_options.menu, ( void * ) &s_options.gameplay );
 	Menu_AddItem( &s_options.menu, ( void * ) &s_options.back );
 }
 
