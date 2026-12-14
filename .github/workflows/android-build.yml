@@ -8,6 +8,7 @@ on:
       - "game-data/**"
       - ".github/workflows/android-build.yml"
   push:
+    branches: [ "feature/modern-settings-categories" ]
     tags: [ "v*" ]
   workflow_dispatch:
 
