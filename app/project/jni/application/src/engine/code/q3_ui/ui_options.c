@@ -193,7 +193,7 @@ void Options_MenuInit( void ) {
 	s_options.controls.generic.id		= ID_CONTROLS;
 	s_options.controls.generic.x		= 320;
 	s_options.controls.generic.y		= y;
-	s_options.controls.string			= "CONTROLS & ACCESSIBILITY";
+	s_options.controls.string			= "CONTROLS";
 	s_options.controls.color			= color_red;
 	s_options.controls.style			= UI_CENTER;
 
