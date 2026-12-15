@@ -135,8 +135,54 @@ jobs:
         run: |
           set -euo pipefail
           DATA_VERSION="${GITHUB_REF_NAME}"
-          mkdir -p release-artifacts
-          (cd game-data && zip -qr ../release-artifacts/openarena-data.zip baseoa MANIFEST.sha256 SOURCES.md)
+          mkdir -p release-artifacts/data-staging/baseoa
+          # Release only the nine standard OpenArena 0.8.8 core data packs.
+          # Community add-ons are kept in the repository inventory but excluded
+          # until their individual redistribution terms are audited.
+          CORE_PACKS=(
+            pak0.pk3
+            pak1-maps.pk3
+            pak2-players-mature.pk3
+            pak2-players.pk3
+            pak4-textures.pk3
+            pak5-TA.pk3
+            pak6-misc.pk3
+            pak6-patch085.pk3
+            pak6-patch088.pk3
+          )
+          : > release-artifacts/data-staging/MANIFEST.sha256
+          for pack in "${CORE_PACKS[@]}"; do
+            SOURCE="game-data/baseoa/$pack"
+            test -s "$SOURCE"
+            EXPECTED="$(awk -v name="$pack" '$2 == name { print $1; exit }' game-data/MANIFEST.sha256)"
+            ACTUAL="$(sha256sum "$SOURCE" | cut -d ' ' -f 1)"
+            test -n "$EXPECTED"
+            test "$EXPECTED" = "$ACTUAL"
+            cp "$SOURCE" "release-artifacts/data-staging/baseoa/$pack"
+            printf '%s  %s\\n' "$ACTUAL" "$pack" >> release-artifacts/data-staging/MANIFEST.sha256
+          done
+          cp game-data/SOURCES.md release-artifacts/data-staging/SOURCES.md
+          cat > release-artifacts/data-staging/LICENSES.md <<'EOF'
+          # Game data redistribution notice
+
+          This release contains the nine standard OpenArena 0.8.8 core data
+          packages listed in MANIFEST.sha256. The OpenArena data package is
+          distributed by downstream Linux package repositories under GPL-2.0.
+          Preserve the upstream notices and comply with GPL-2.0 when copying,
+          modifying or redistributing these files.
+
+          Community add-ons from the repository inventory (including OACMP
+          Volume 1 and the ArachnA/Forlorna skin package) are intentionally not
+          included in this release until their individual redistribution terms
+          have been separately verified.
+
+          References:
+          - https://www.freshports.org/games/openarena-data/
+          - https://packagehub.suse.com/packages/openarena-data/
+          - https://github.com/OpenArena/engine
+          EOF
+          (cd release-artifacts/data-staging && zip -qr ../openarena-data.zip baseoa MANIFEST.sha256 SOURCES.md LICENSES.md)
+          rm -rf release-artifacts/data-staging
           test -s release-artifacts/openarena-data.zip
           sha256sum release-artifacts/openarena-data.zip > release-artifacts/openarena-data.zip.sha256
           cat > release-artifacts/data-version.json <<EOF
