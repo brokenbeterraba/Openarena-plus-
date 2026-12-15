@@ -366,16 +366,34 @@ public class MainActivity extends Activity
 
 	public void startDownloader()
 	{
-		Log.i("SDL", "libSDL: Starting data downloader");
+		Log.i("SDL", "OpenArena Plus: checking latest game-data Release");
 		class Callback implements Runnable
 		{
 			public MainActivity Parent;
 			public void run()
 			{
 				setUpStatusLabel();
-				Log.i("SDL", "libSDL: Starting downloader");
-				if( Parent.downloader == null )
-					Parent.downloader = new DataDownloader(Parent, Parent._tv);
+				if (Parent.releaseUpdateStarted || Parent.downloader != null)
+					return;
+				Parent.releaseUpdateStarted = true;
+				ReleaseDataUpdater.checkLatest(Parent, new ReleaseDataUpdater.Callback()
+				{
+					@Override
+					public void onComplete(boolean usableData, boolean updated, String message)
+					{
+						Log.i("SDL", "OpenArena Plus: " + message + ", updated=" + updated);
+						if (!usableData)
+						{
+							if (Parent._tv != null)
+								Parent._tv.setText(message);
+							Parent.releaseUpdateStarted = false;
+							return;
+						}
+						Log.i("SDL", "OpenArena Plus: installing APK-bundled Android game logic if needed");
+						if (Parent.downloader == null)
+							Parent.downloader = new DataDownloader(Parent, Parent._tv);
+					}
+				});
 			}
 		}
 		Callback cb = new Callback();
@@ -1616,6 +1634,7 @@ public class MainActivity extends Activity
 	private String _screenKeyboardHintMessage = null;
 	static boolean keyboardWithoutTextInputShown = false;
 	private boolean sdlInited = false;
+	private boolean releaseUpdateStarted = false;
 	public static boolean ApplicationLibraryLoaded = false;
 
 	boolean _isPaused = false;
