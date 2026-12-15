@@ -61,6 +61,17 @@ jobs:
           echo "$ANDROID_SDK_ROOT/ndk/$ANDROID_NDK_VERSION" >> "$GITHUB_PATH"
           echo "$ANDROID_SDK_ROOT/ndk/$ANDROID_NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_SDK_ROOT/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_PATH"
+          NDK_BIN="$ANDROID_SDK_ROOT/ndk/$ANDROID_NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          # Legacy OpenSSL 1.1.1j expects target-prefixed binutils names.
+          # Recent NDKs ship the matching LLVM tools under llvm-* names.
+          for target in armv7a-linux-androideabi21 aarch64-linux-android21 i686-linux-android21 x86_64-linux-android21; do
+            for tool in ar ranlib nm strip; do
+              if [ -x "$NDK_BIN/llvm-$tool" ] && [ ! -e "$NDK_BIN/$target-$tool" ]; then
+                ln -s "llvm-$tool" "$NDK_BIN/$target-$tool"
+              fi
+            done
+          done
+          test -x "$NDK_BIN/armv7a-linux-androideabi21-ar"
           "$ANDROID_SDK_ROOT/ndk/$ANDROID_NDK_VERSION/ndk-build" --version
           java -version
           git lfs version
