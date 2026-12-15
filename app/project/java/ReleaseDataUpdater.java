@@ -59,6 +59,16 @@ final class ReleaseDataUpdater
                         throw new Exception("Cannot create game-data directory");
 
                     File baseoa = new File(dataDir, "baseoa");
+                    File interruptedBackup = new File(dataDir, ".openarena-baseoa-backup");
+                    if (!baseoa.exists() && interruptedBackup.isDirectory())
+                    {
+                        if (!interruptedBackup.renameTo(baseoa))
+                            throw new Exception("Cannot recover previous game data after interrupted update");
+                    }
+                    else if (baseoa.isDirectory() && interruptedBackup.exists())
+                    {
+                        deleteRecursively(interruptedBackup);
+                    }
                     String installedVersion = readSmallFile(new File(dataDir, ".openarena-data-version"));
                     ReleaseInfo release = fetchLatestRelease();
 
@@ -230,6 +240,7 @@ final class ReleaseDataUpdater
         connection.setInstanceFollowRedirects(true);
         connection.setRequestProperty("User-Agent", "OpenArena-Plus-Android");
         connection.setRequestProperty("Accept", "application/vnd.github+json, application/octet-stream, text/plain");
+        connection.setRequestProperty("Cache-Control", "no-cache");
         int status = connection.getResponseCode();
         if (status < 200 || status >= 300)
         {
