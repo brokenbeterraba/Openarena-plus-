@@ -37,10 +37,13 @@ build() {
 	cd build/$ARCH
 
 	tar -x -v -z -f ../../openssl-1.1.1j.tar.gz --strip=1
-	patch -p1 < ../../config.patch || exit 1
+	# OpenSSL 1.1.1j predates NDK r22+ support. Backport the Android target
+	# configuration from 1.1.1l while keeping the project's pinned 1.1.1j code.
+	cp ../../ndk-r22-15-android.conf Configurations/15-android.conf || exit 1
 
 	env LDFLAGS="-shared -landroid -llog" \
 		CFLAGS="$NO_ASM" \
+		CPPFLAGS="-D__ANDROID_API__=24" \
 		../../setCrossEnvironment-$ARCH.sh \
 		sh -c '
 		CC_BASENAME=$(basename "$CC")
