@@ -40,13 +40,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK command-line tools
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platforms;android-35
-            build-tools;35.0.0
-            ndk;27.2.12479018
+
+      - name: Install pinned Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
 
       - name: Validate Android toolchain
         shell: bash
@@ -81,7 +83,6 @@ jobs:
           set -euo pipefail
           mkdir -p "$HOME/.android"
           keytool -genkey -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=OpenArena Test, OU=Android, O=OpenArena Plus, L=Unknown, ST=Unknown, C=BR"
-          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
           echo "proguard.config=proguard.cfg;proguard-local.cfg" >> local.properties
 
