@@ -44,7 +44,7 @@ build() {
 		../../setCrossEnvironment-$ARCH.sh \
 		sh -c '
 		CC_BASENAME=$(basename "$CC")
-		CC_PREFIX=\${CC_BASENAME%-clang}
+		CC_PREFIX=${CC_BASENAME%-clang}
 		ln -sf "$AR" "$CC_PREFIX-ar"
 		export PATH="$(pwd):$(dirname "$CC"):$PATH"
 		if [ -z "$ANDROID_NDK_HOME" ] || [ ! -d "$ANDROID_NDK_HOME/toolchains/llvm" ]; then
