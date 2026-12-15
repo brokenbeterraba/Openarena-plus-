@@ -189,12 +189,10 @@ final class ReleaseDataUpdater
         extractSafely(archive, staging);
         verifyManifest(new File(staging, "MANIFEST.sha256"), stagedBaseoa);
 
-        // The engine's Android-specific logic PK3 is distributed in the APK.
-        // Preserve it across data-pack replacements; DataDownloader installs it
-        // on first startup if it is not present yet.
-        File androidLogic = new File(targetBaseoa, "pak7-android.pk3");
-        if (androidLogic.isFile())
-            copyFile(androidLogic, new File(stagedBaseoa, "pak7-android.pk3"));
+        // Keep Android-specific logic and user-installed PK3 add-ons that are
+        // not part of the audited core-data manifest. Files included in the new
+        // manifest are deliberately replaced with the verified updated versions.
+        preserveLocalPk3Files(targetBaseoa, stagedBaseoa);
 
         deleteRecursively(backup);
         boolean hadOldData = targetBaseoa.exists();
@@ -438,6 +436,25 @@ final class ReleaseDataUpdater
         finally
         {
             out.close();
+        }
+    }
+
+    private static void preserveLocalPk3Files(File oldBaseoa, File newBaseoa) throws Exception
+    {
+        if (oldBaseoa == null || !oldBaseoa.isDirectory())
+            return;
+        File[] oldFiles = oldBaseoa.listFiles();
+        if (oldFiles == null)
+            return;
+        for (int i = 0; i < oldFiles.length; i++)
+        {
+            File oldFile = oldFiles[i];
+            String name = oldFile.getName();
+            if (!oldFile.isFile() || !name.toLowerCase(Locale.US).endsWith(".pk3"))
+                continue;
+            File newFile = new File(newBaseoa, name);
+            if (!newFile.exists())
+                copyFile(oldFile, newFile);
         }
     }
 
