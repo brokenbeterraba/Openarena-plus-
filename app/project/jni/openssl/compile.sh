@@ -43,12 +43,17 @@ build() {
 		CFLAGS="$NO_ASM" \
 		../../setCrossEnvironment-$ARCH.sh \
 		sh -c '
-		ln -s $AR `basename -s -clang $CC`-ar
-		export PATH=`pwd`:`dirname $CC`:$PATH
-		export ANDROID_NDK_HOME=`dirname $CC`/..
+		CC_BASENAME=$(basename "$CC")
+		CC_PREFIX=\${CC_BASENAME%-clang}
+		ln -sf "$AR" "$CC_PREFIX-ar"
+		export PATH="$(pwd):$(dirname "$CC"):$PATH"
+		if [ -z "$ANDROID_NDK_HOME" ] || [ ! -d "$ANDROID_NDK_HOME/toolchains/llvm" ]; then
+			ANDROID_NDK_HOME="$(cd "$(dirname "$CC")/../../../../.." && pwd)"
+			export ANDROID_NDK_HOME
+		fi
 		export CC=clang
 		export AR=ar
-		./Configure shared no-zlib --prefix=`pwd`/dist --openssldir=. $CONFIGURE_ARCH -fPIC' \
+		./Configure shared no-zlib --prefix="$(pwd)/dist" --openssldir=. $CONFIGURE_ARCH -fPIC' \
 		|| exit 1
 
 	sed -i.old 's/^CNF_CPPFLAGS=.*/CNF_CPPFLAGS=/' Makefile
@@ -66,7 +71,7 @@ build() {
 		CFLAGS="$NO_ASM" \
 		../../setCrossEnvironment-$ARCH.sh \
 		sh -c '
-		export PATH=`pwd`:`dirname $CC`:$PATH
+		export PATH="$(pwd):$(dirname "$CC"):$PATH"
 		make -j8' \
 		|| exit 1
 
