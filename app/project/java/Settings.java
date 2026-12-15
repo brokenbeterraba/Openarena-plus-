@@ -300,6 +300,11 @@ public class Settings
 			Globals.OptionalDataDownload = new boolean[settingsFile.readInt()];
 			for(int i = 0; i < Globals.OptionalDataDownload.length; i++)
 				Globals.OptionalDataDownload[i] = settingsFile.readBoolean();
+			// Required APK-bundled data must stay enabled even when migrating an
+			// older settings file whose optional-download indexes had another meaning.
+			for(int i = 0; i < Globals.DataDownloadUrl.length && i < Globals.OptionalDataDownload.length; i++)
+				if(Globals.DataDownloadUrl[i].startsWith("!!"))
+					Globals.OptionalDataDownload[i] = true;
 			settingsFile.readBoolean(); // Unused
 			Globals.TouchscreenKeyboardDrawSize = settingsFile.readInt();
 			settingsAppVersion = settingsFile.readInt();
