@@ -166,6 +166,7 @@ jobs:
             printf '%s  %s\\n' "$ACTUAL" "$pack" >> release-artifacts/data-staging/MANIFEST.sha256
           done
           cp game-data/SOURCES.md release-artifacts/data-staging/SOURCES.md
+          cp app/project/jni/application/src/engine/COPYING.txt release-artifacts/data-staging/COPYING-GPL-2.0
           cat > release-artifacts/data-staging/LICENSES.md <<'EOF'
           # Game data redistribution notice
 
@@ -185,7 +186,7 @@ jobs:
           - https://packagehub.suse.com/packages/openarena-data/
           - https://github.com/OpenArena/engine
           EOF
-          (cd release-artifacts/data-staging && zip -qr ../openarena-data.zip baseoa MANIFEST.sha256 SOURCES.md LICENSES.md)
+          (cd release-artifacts/data-staging && zip -qr ../openarena-data.zip baseoa MANIFEST.sha256 SOURCES.md LICENSES.md COPYING-GPL-2.0)
           rm -rf release-artifacts/data-staging
           test -s release-artifacts/openarena-data.zip
           sha256sum release-artifacts/openarena-data.zip > release-artifacts/openarena-data.zip.sha256
